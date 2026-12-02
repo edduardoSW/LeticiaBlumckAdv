@@ -19,7 +19,7 @@ if (typeof tailwind !== 'undefined') {
           gold: '#C29F5D',
         },
         fontFamily: {
-          serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          serif: ['Lora', 'Georgia', 'serif'],
           sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
         },
         fontSize: {
@@ -287,10 +287,13 @@ function initCustomSelect() {
   const options = Array.from(realSelect.options);
 
   options.forEach((opt, idx) => {
+    if (opt.disabled) return;
     const optDiv = document.createElement('div');
     optDiv.className = `custom-option ${opt.selected ? 'selected' : ''}`;
     optDiv.setAttribute('role', 'option');
     optDiv.setAttribute('data-value', opt.value);
+    optDiv.setAttribute('aria-selected', String(opt.selected));
+    optDiv.tabIndex = -1;
 
     optDiv.innerHTML = `
       <span>${opt.text}</span>
@@ -301,6 +304,23 @@ function initCustomSelect() {
       e.stopPropagation();
       selectOption(opt.value, opt.text);
       closeSelect();
+      trigger.focus();
+    });
+
+    optDiv.addEventListener('keydown', (e) => {
+      const items = Array.from(dropdown.children);
+      const index = items.indexOf(optDiv);
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        optDiv.click();
+      } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+        e.preventDefault();
+        const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 :
+          (index + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+        items[next].focus();
+      } else if (e.key === 'Tab') {
+        closeSelect();
+      }
     });
 
     dropdown.appendChild(optDiv);
@@ -316,6 +336,7 @@ function initCustomSelect() {
 
     const allOptions = dropdown.querySelectorAll('.custom-option');
     allOptions.forEach(el => {
+      el.setAttribute('aria-selected', String(el.getAttribute('data-value') === value));
       if (el.getAttribute('data-value') === value) {
         el.classList.add('selected');
       } else {
@@ -330,6 +351,7 @@ function initCustomSelect() {
   function openSelect() {
     selectWrapper.classList.add('open');
     trigger.setAttribute('aria-expanded', 'true');
+    (dropdown.querySelector('.selected') || dropdown.firstElementChild)?.focus();
   }
 
   function closeSelect() {
@@ -351,6 +373,13 @@ function initCustomSelect() {
     toggleSelect();
   });
 
+  trigger.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      openSelect();
+    }
+  });
+
   document.addEventListener('click', (e) => {
     if (!selectWrapper.contains(e.target)) {
       closeSelect();
@@ -362,6 +391,39 @@ function initCustomSelect() {
       closeSelect();
       trigger.focus();
     }
+  });
+}
+
+function initAppointmentForm() {
+  const form = document.getElementById('appointmentForm');
+  const select = document.getElementById('realServiceSelect');
+  const trigger = document.getElementById('customSelectTrigger');
+  const error = document.getElementById('serviceError');
+  if (!form || !select || !trigger || !error) return;
+
+  const showError = () => {
+    error.hidden = false;
+    trigger.setAttribute('aria-invalid', 'true');
+    trigger.focus();
+  };
+
+  select.addEventListener('invalid', event => {
+    event.preventDefault();
+    showError();
+  });
+  select.addEventListener('change', () => {
+    error.hidden = true;
+    trigger.removeAttribute('aria-invalid');
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const option = select.selectedOptions[0];
+    if (!option || option.disabled || !option.value.trim()) {
+      showError();
+      return;
+    }
+    const message = `Olá, Dra. Letícia! Gostaria de agendar um atendimento sobre ${option.text.trim()}.`;
+    window.open(`https://wa.me/5562982370184?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   });
 }
 
@@ -473,38 +535,6 @@ function initScrollReveals() {
   items.forEach(item => observer.observe(item));
 }
 
-function initHeroDepth() {
-  const hero = document.querySelector('.hero-editorial');
-  const card = hero?.querySelector('.snap-card');
-  const canMove = window.matchMedia('(pointer: fine)').matches &&
-                  !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (!hero || !card || !canMove) return;
-
-  let frameId = null;
-  let pointerX = 0;
-  let pointerY = 0;
-
-  const render = () => {
-    card.style.transform = `rotate(${(-1.5 + pointerX * 0.9).toFixed(2)}deg) translate3d(${(pointerX * 6).toFixed(1)}px, ${(pointerY * 6).toFixed(1)}px, 0)`;
-    frameId = null;
-  };
-
-  hero.addEventListener('pointermove', event => {
-    const bounds = hero.getBoundingClientRect();
-    pointerX = (event.clientX - bounds.left) / bounds.width - 0.5;
-    pointerY = (event.clientY - bounds.top) / bounds.height - 0.5;
-
-    if (!frameId) frameId = window.requestAnimationFrame(render);
-  }, { passive: true });
-
-  hero.addEventListener('pointerleave', () => {
-    pointerX = 0;
-    pointerY = 0;
-    card.style.transform = 'rotate(-1.5deg) translate3d(0, 0, 0)';
-  });
-}
-
 initPageTransition();
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -576,8 +606,8 @@ document.addEventListener('DOMContentLoaded', function () {
   initCarousel();
   initHeroQuickLinks();
   initCustomSelect();
+  initAppointmentForm();
   initScrollReveals();
-  initHeroDepth();
 
   const faqDetails = document.querySelectorAll('.faq-item');
   faqDetails.forEach(detail => {

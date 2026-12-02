@@ -7,6 +7,8 @@
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="theme-color" content="#132238">
     <meta name="color-scheme" content="light">
+    <!-- Substitua pelo ID de medição da propriedade GA4 (Administrador > Fluxos de dados). -->
+    <meta name="google-analytics-id" content="G-XXXXXXXXXX">
     <meta property="og:locale" content="pt_BR">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Blumck Advocacia">
@@ -16,13 +18,16 @@
     <meta name="twitter:title" content="Advocacia Previdenciária de Leticia Blumck | Garanta seu Benefício">
     <meta name="twitter:description" content="Advocacia previdenciária especializada em benefícios do INSS, aposentadorias, auxílio-acidente, BPC/LOAS e revisão de benefício, com atendimento em todo o Brasil.">
     <script>document.documentElement.classList.add('js');</script>
+    <script src="analytics.js" defer></script>
     <title>Advocacia Previdenciária de Leticia Blumck | Garanta seu Benefício</title>
     <link rel="preload" href="Logo_site.png" as="image" fetchpriority="high">
+    <link rel="icon" type="image/png" sizes="512x512" href="favicon-lb.png">
+    <link rel="apple-touch-icon" sizes="512x512" href="favicon-lb.png">
 
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
 
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -49,7 +54,7 @@
               gold: '#C29F5D',
             },
             fontFamily: {
-              serif: ['"Playfair Display"', 'Georgia', 'serif'],
+              serif: ['Lora', 'Georgia', 'serif'],
               sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
             }
           }
@@ -57,8 +62,6 @@
       };
     </script>
 
-    <link rel="automacao" href="Workflowleticia.json">
-    <link rel="agendamento" href="n8n-integration.js">
     <link rel="stylesheet" href="styles.css">
     <script type="application/ld+json">
     {
@@ -192,8 +195,7 @@
 
 
                 <div class="relative">
-                    <img src="hero-justice-statue.png" alt="" width="1024" height="1536" decoding="async" fetchpriority="low" class="hero-statue" aria-hidden="true">
-                    <div class="snap-card hero-service-card transform lg:-rotate-1 hover:rotate-0 transition-transform duration-500">
+                    <div class="snap-card hero-service-card">
 
                         <div class="flex items-center gap-4 mb-6 pb-5 border-b border-line">
                             <div class="w-12 h-12 bg-powder text-royal rounded-sm flex items-center justify-center text-xl shrink-0">
@@ -666,7 +668,9 @@
 
                     <div class="attorney-card p-5 bg-card border border-line rounded-sm">
                         <div class="flex items-center gap-3.5 mb-2.5">
-                            <img src="https://i.pravatar.cc/150?u=lawyer" alt="Dra. Leticia Blumck" width="150" height="150" loading="lazy" decoding="async" class="w-12 h-12 rounded-full border border-steel object-cover">
+                            <div class="attorney-portrait">
+                                <img src="leticia-blumck.jpeg" alt="Dra. Letícia Blumck" width="2773" height="4160" loading="lazy" decoding="async">
+                            </div>
                             <div>
                                 <h4 class="font-serif text-base text-ink">Dra. Leticia Blumck</h4>
                                 <p class="text-xs text-muted">Especialista Previdenciário</p>
@@ -682,12 +686,13 @@
                 <div class="appointment-form-panel lg:w-1/2 p-8 sm:p-12 lg:p-14 bg-card flex flex-col justify-center">
                     <form id="appointmentForm" class="space-y-8 flex flex-col justify-center h-full">
                         <div>
-                            <label class="block text-xs uppercase tracking-wider text-royal font-semibold mb-3">Assunto do Atendimento</label>
+                            <label id="serviceLabel" for="customSelectTrigger" class="block text-xs uppercase tracking-wider text-royal font-semibold mb-3">Assunto do Atendimento</label>
 
 
                             <div class="custom-select-wrapper" id="customServiceSelect">
 
-                                <select name="servico" id="realServiceSelect" class="sr-only" tabindex="-1">
+                                <select name="servico" id="realServiceSelect" class="sr-only" tabindex="-1" required aria-labelledby="serviceLabel">
+                                    <option value="" disabled selected>Selecione o assunto</option>
                                     <option>Auxílio-Acidente</option>
                                     <option>Auxílio-Doença</option>
                                     <option>Aposentadoria por Idade Urbana</option>
@@ -706,14 +711,15 @@
                                 </select>
 
 
-                                <button type="button" id="customSelectTrigger" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false">
-                                    <span id="customSelectLabel">Auxílio-Acidente</span>
+                                <button type="button" id="customSelectTrigger" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="customSelectDropdown" aria-labelledby="serviceLabel customSelectLabel" aria-describedby="serviceError">
+                                    <span id="customSelectLabel">Selecione o assunto</span>
                                     <i class="fas fa-chevron-down custom-select-icon"></i>
                                 </button>
 
 
-                                <div id="customSelectDropdown" class="custom-select-dropdown" role="listbox"></div>
+                                <div id="customSelectDropdown" class="custom-select-dropdown" role="listbox" aria-labelledby="serviceLabel"></div>
                             </div>
+                            <p id="serviceError" class="service-error" role="alert" hidden>Selecione o assunto do atendimento para continuar.</p>
                         </div>
 
                         <button type="submit" class="primary-button w-full py-4 text-center justify-center text-sm">
@@ -906,7 +912,6 @@
         <i class="fab fa-whatsapp text-2xl"></i>
     </a>
 
-    <script src="n8n-integration.js"></script>
     <script src="main.js"></script>
 
 </body>
