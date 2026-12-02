@@ -425,7 +425,7 @@ function initAppointmentForm() {
       return;
     }
     const message = `Olá, Dra. Letícia! Gostaria de agendar um atendimento sobre ${option.text.trim()}.`;
-    window.open(`https://wa.me/5562982370184?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+    window.open(`https://wa.me/5562998458436?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   });
 }
 
