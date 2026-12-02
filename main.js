@@ -58,6 +58,7 @@ function toggleMobileMenu() {
     menuIcon.classList.remove('fa-bars');
     menuIcon.classList.add('fa-times');
     document.body.classList.add('overflow-hidden');
+    document.getElementById('mobileMenuToggle')?.setAttribute('aria-expanded', 'true');
   } else {
     closeMobileMenu();
   }
@@ -74,6 +75,7 @@ function closeMobileMenu() {
   menuIcon.classList.remove('fa-times');
   menuIcon.classList.add('fa-bars');
   document.body.classList.remove('overflow-hidden');
+  document.getElementById('mobileMenuToggle')?.setAttribute('aria-expanded', 'false');
 }
 
 function initCarousel() {
@@ -497,7 +499,7 @@ function initScrollReveals() {
     document.querySelectorAll('#servicos > div > .flex:first-child'),
     document.querySelectorAll('.carousel-slide'),
     document.querySelectorAll('#agendamento > div > div'),
-    document.querySelectorAll('section:has(img[alt="Nosso Escritório"]) .grid > div'),
+    document.querySelectorAll('section:has(img[alt="Nosso Escritório"]) > div > .grid > div'),
     document.querySelectorAll('section:has(.faq-wrap) > div > div:first-child, .faq-item'),
     document.querySelectorAll('footer > div > div')
   ];
@@ -547,6 +549,9 @@ document.addEventListener('DOMContentLoaded', function () {
   if (mobileMenuToggle) {
     mobileMenuToggle.addEventListener('click', toggleMobileMenu);
   }
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', event => {
+    if (event.matches) closeMobileMenu();
+  });
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && mobileMenu && !mobileMenu.classList.contains('hidden')) {

@@ -420,13 +420,13 @@ em {
 
 @media (min-width: 640px) {
   .carousel-slide {
-    flex: 0 0 calc(50% - 0.75rem);
+    flex: 0 0 calc(50% - 0.9rem);
   }
 }
 
 @media (min-width: 1024px) {
   .carousel-slide {
-    flex: 0 0 calc(33.333% - 1rem);
+    flex: 0 0 calc(33.333% - 1.2rem);
   }
 }
 
@@ -814,7 +814,6 @@ em {
   }
 }
 
-body { overflow-x: clip; }
 body.site-loading { overflow: hidden; }
 
 ::selection { background: var(--powder); color: var(--royal); }
@@ -901,7 +900,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   border-bottom-color: var(--line);
   box-shadow: 0 12px 36px rgba(19, 34, 56, 0.06);
 }
-.hdr.scrolled > div { height: 4.5rem; }
+.hdr.scrolled > div:first-child { height: 4.5rem; }
 .nav-link { overflow: hidden; }
 .nav-link span {
   display: inline-block;
@@ -1043,10 +1042,14 @@ section:has(.faq-wrap) h2 {
 }
 .strip-ribbon {
   padding: 1.35rem 0;
-  transform: rotate(-0.6deg) scale(1.015);
   z-index: 3;
 }
-.carousel-track { gap: 1.8rem; padding: 1.2rem 0.4rem 2.5rem; }
+.carousel-track {
+  gap: 1.8rem;
+  padding: 1.2rem 0.4rem 2.5rem;
+  scroll-padding-inline: 0.4rem;
+  overscroll-behavior-x: contain;
+}
 .service-card {
   min-height: 31rem;
   padding: 2.6rem 2.25rem;
@@ -1191,7 +1194,6 @@ footer::before {
     transform: none;
   }
   .hero-editorial .relative:has(> .snap-card)::before { display: none; }
-  .strip-ribbon { transform: rotate(-0.8deg) scale(1.025); }
   .service-card,
   .carousel-slide:nth-child(3n + 2) .service-card,
   .carousel-slide:nth-child(3n) .service-card {
@@ -1912,4 +1914,90 @@ h3, h4, .faq-item summary {
 #customSelectLabel {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* Keep intrinsic content and decorations inside their own layout, not the page. */
+main .grid > *,
+.appointment-card > *,
+.appointment-meta-card > div:last-child,
+footer .grid > *,
+footer li > span {
+  min-width: 0;
+}
+
+main h1, main h2, main h3, main h4,
+.service-list li > span,
+.appointment-meta-card p,
+.attorney-card p,
+.custom-option > span,
+footer p, footer li > span {
+  overflow-wrap: anywhere;
+}
+
+.primary-button, .secondary-button {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+.primary-button > i, .secondary-button > i,
+footer li > i, .custom-option > i {
+  flex-shrink: 0;
+}
+
+.custom-option { gap: 0.75rem; }
+.custom-option > span { min-width: 0; }
+
+/* Open the list in the form flow so rounded card edges cannot clip options. */
+.custom-select-wrapper.open .custom-select-dropdown {
+  position: relative;
+  top: auto;
+  margin-top: 0.5rem;
+  max-height: min(290px, 45svh);
+  overscroll-behavior-y: contain;
+}
+
+#mobileMenu {
+  max-height: calc(100svh - 5rem);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+#mobileMenuToggle { min-width: 44px; min-height: 44px; }
+
+/* Use vertical reveals where side gutters cannot contain a horizontal offset. */
+@media (max-width: 1279px) {
+  .js .reveal-item.reveal-from-left,
+  .js .reveal-item.reveal-from-right { transform: translateY(34px); }
+  .js .reveal-item.is-visible { transform: none; }
+}
+
+@media (max-width: 1023px) {
+  section:has(img[alt="Nosso Escritório"]) .editorial-note { right: 0; }
+  section:has(img[alt="Nosso Escritório"]) .relative:has(> .snap-card)::before {
+    right: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .hdr > div:first-child { gap: 0.5rem; padding-inline: 1rem; }
+  .hdr > div:first-child > a { min-width: 0; }
+  .hdr > div:first-child > a img { width: min(28vw, 112px); height: auto; }
+  .hdr > div:first-child > div { flex-shrink: 0; gap: 0.5rem; }
+  .hdr > div:first-child .primary-button { padding-inline: 1rem; }
+  .hero-service-card > .flex:first-child { flex-wrap: wrap; gap: 0.75rem; }
+  .hero-service-card > .flex:first-child > div:last-child { flex: 1 1 9rem; }
+  .hero-service-card .hero-quick-link { gap: 0.75rem; padding-inline: 0.85rem; }
+  .service-card { padding-inline: 1.5rem; }
+  .appointment-intro, .appointment-form-panel { padding: 2rem 1.25rem; }
+  .appointment-meta-card { gap: 0.75rem; padding: 1rem !important; }
+  .appointment-meta-card > div:first-child { flex-shrink: 0; }
+  .attorney-card { padding: 1.1rem !important; }
+  footer { padding-bottom: 5.5rem !important; }
+}
+
+@media (hover: none) {
+  .hero-quick-link:hover, .marquee-item:hover, .wa-float-btn:hover {
+    transform: none;
+  }
 }
